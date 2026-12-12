@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "SUPER AI YOUTUBE",
+  "short_name": "SuperAI YT",
+  "description": "Your Channel. Your AI. Your Growth. Next-generation multilingual AI creator growth platform for Shorts and long-form YouTube channels.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#090D1A",
+  "background_color": "#090D1A",
+  "categories": ["productivity", "utilities", "photo", "entertainment"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "SUPER AI YOUTUBE",
+  "description": "The world's next-generation multilingual AI creator growth platform and PWA for Shorts and long-form YouTube channels.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

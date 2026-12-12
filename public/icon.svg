@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1022" />
+      <stop offset="100%" stop-color="#060914" />
+    </linearGradient>
+    <linearGradient id="accent" x1="96" y1="96" x2="416" y2="416" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B5CF6" />
+      <stop offset="50%" stop-color="#3B82F6" />
+      <stop offset="100%" stop-color="#06B6D4" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <rect x="24" y="24" width="464" height="464" rx="92" stroke="url(#accent)" stroke-opacity="0.35" stroke-width="6" />
+  <!-- Left & right neural hemisphere arcs -->
+  <path d="M210 132C152 132 112 178 112 238C112 298 152 368 216 380" stroke="url(#accent)" stroke-width="14" stroke-linecap="round" />
+  <path d="M168 184C144 196 142 232 162 252C140 276 146 318 178 334" stroke="#8B5CF6" stroke-width="10" stroke-linecap="round" opacity="0.8" />
+  <path d="M302 132C360 132 400 178 400 238C400 298 360 368 296 380" stroke="url(#accent)" stroke-width="14" stroke-linecap="round" />
+  <path d="M344 184C368 196 370 232 350 252C372 276 366 318 334 334" stroke="#06B6D4" stroke-width="10" stroke-linecap="round" opacity="0.8" />
+  <!-- Neural nodes -->
+  <circle cx="154" cy="176" r="8" fill="#A78BFA" />
+  <circle cx="136" cy="256" r="8" fill="#60A5FA" />
+  <circle cx="168" cy="340" r="8" fill="#8B5CF6" />
+  <circle cx="358" cy="176" r="8" fill="#22D3EE" />
+  <circle cx="376" cy="256" r="8" fill="#38BDF8" />
+  <circle cx="344" cy="340" r="8" fill="#06B6D4" />
+  <!-- Original geometric Play Prism in center -->
+  <path d="M212 176L338 256L212 336V176Z" fill="url(#accent)" />
+  <path d="M234 212L302 256L234 300V212Z" fill="#090D1A" fill-opacity="0.4" />
+</svg>

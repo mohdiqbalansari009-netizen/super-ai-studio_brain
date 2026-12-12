@@ -1,0 +1,311 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened Global Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isStringBounded(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isStringListBounded(val, maxItems) {
+      return val is list && val.size() <= maxItems && (val.size() == 0 || val[0] is string);
+    }
+
+    // 1. User Profile Validation (PII strictly owner-only, immutable plan)
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'photoURL', 'plan', 'niche',
+          'channelName', 'channelHandle', 'preferredLanguage', 'targetCountry',
+          'aiRequestsUsed', 'projectsCount', 'thumbnailsCount', 'exportsCount',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'photoURL', 'plan', 'niche',
+          'channelName', 'channelHandle', 'preferredLanguage', 'targetCountry',
+          'aiRequestsUsed', 'projectsCount', 'thumbnailsCount', 'exportsCount',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isValidId(data.uid)
+        && isStringBounded(data.displayName, 100)
+        && isStringBounded(data.email, 160)
+        && isStringBounded(data.photoURL, 500)
+        && data.plan in ['free', 'pro_preview', 'agency_preview']
+        && isStringBounded(data.niche, 120)
+        && isStringBounded(data.channelName, 120)
+        && isStringBounded(data.channelHandle, 80)
+        && isStringBounded(data.preferredLanguage, 40)
+        && isStringBounded(data.targetCountry, 60)
+        && data.aiRequestsUsed is number && data.aiRequestsUsed >= 0 && data.aiRequestsUsed <= 100000
+        && data.projectsCount is number && data.projectsCount >= 0 && data.projectsCount <= 10000
+        && data.thumbnailsCount is number && data.thumbnailsCount >= 0 && data.thumbnailsCount <= 10000
+        && data.exportsCount is number && data.exportsCount >= 0 && data.exportsCount <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().plan == 'free'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().plan == existing().plan
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'photoURL', 'niche', 'channelName', 'channelHandle',
+          'preferredLanguage', 'targetCountry', 'aiRequestsUsed',
+          'projectsCount', 'thumbnailsCount', 'exportsCount', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // 2. Video Projects Validation
+    function isValidVideoProject(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'topic', 'format', 'language', 'country',
+          'duration', 'style', 'audience', 'status', 'concept', 'hook',
+          'script', 'storyboardSummary', 'voiceover', 'subtitlesSrt',
+          'description', 'titleOptions', 'tags', 'hashtags',
+          'musicSuggestions', 'imagePrompts', 'videoPrompts',
+          'thumbnailConcepts', 'checklist', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'topic', 'format', 'language', 'country',
+          'duration', 'style', 'audience', 'status', 'concept', 'hook',
+          'script', 'storyboardSummary', 'voiceover', 'subtitlesSrt',
+          'description', 'titleOptions', 'tags', 'hashtags',
+          'musicSuggestions', 'imagePrompts', 'videoPrompts',
+          'thumbnailConcepts', 'checklist', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isStringBounded(data.title, 200)
+        && isStringBounded(data.topic, 400)
+        && data.format in ['shorts', 'long']
+        && isStringBounded(data.language, 40)
+        && isStringBounded(data.country, 60)
+        && isStringBounded(data.duration, 40)
+        && isStringBounded(data.style, 80)
+        && isStringBounded(data.audience, 120)
+        && data.status in ['draft', 'in_progress', 'ready', 'published']
+        && isStringBounded(data.concept, 2000)
+        && isStringBounded(data.hook, 1200)
+        && isStringBounded(data.script, 25000)
+        && isStringBounded(data.storyboardSummary, 10000)
+        && isStringBounded(data.voiceover, 15000)
+        && isStringBounded(data.subtitlesSrt, 15000)
+        && isStringBounded(data.description, 6000)
+        && isStringListBounded(data.titleOptions, 10)
+        && isStringListBounded(data.tags, 25)
+        && isStringListBounded(data.hashtags, 20)
+        && isStringListBounded(data.musicSuggestions, 10)
+        && isStringListBounded(data.imagePrompts, 10)
+        && isStringListBounded(data.videoPrompts, 10)
+        && isStringListBounded(data.thumbnailConcepts, 6)
+        && isStringListBounded(data.checklist, 20)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /projects/{projectId} {
+      allow get: if isVerifiedUser() && isValidId(projectId) && existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(projectId)
+        && isValidVideoProject(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(projectId)
+        && existing().ownerId == request.auth.uid
+        && isValidVideoProject(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'status', 'script', 'description', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(projectId) && existing().ownerId == request.auth.uid;
+    }
+
+    // 3. Saved Thumbnails Validation
+    function isValidSavedThumbnail(data) {
+      return data.keys().hasAll([
+          'ownerId', 'projectTitle', 'headline', 'subheadline', 'aspectRatio',
+          'language', 'visualStyle', 'themeId', 'promptText', 'abHypothesis', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'projectTitle', 'headline', 'subheadline', 'aspectRatio',
+          'language', 'visualStyle', 'themeId', 'promptText', 'abHypothesis', 'createdAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isStringBounded(data.projectTitle, 200)
+        && isStringBounded(data.headline, 120)
+        && isStringBounded(data.subheadline, 160)
+        && data.aspectRatio in ['16:9', '9:16']
+        && isStringBounded(data.language, 40)
+        && isStringBounded(data.visualStyle, 80)
+        && isStringBounded(data.themeId, 60)
+        && isStringBounded(data.promptText, 2000)
+        && isStringBounded(data.abHypothesis, 600)
+        && data.createdAt is timestamp;
+    }
+
+    match /thumbnails/{thumbnailId} {
+      allow get: if isVerifiedUser() && isValidId(thumbnailId) && existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(thumbnailId)
+        && isValidSavedThumbnail(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(thumbnailId) && existing().ownerId == request.auth.uid;
+    }
+
+    // 4. Content Calendar Validation
+    function isValidCalendarItem(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'format', 'scheduledDate', 'scheduledTime',
+          'status', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'format', 'scheduledDate', 'scheduledTime',
+          'status', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isStringBounded(data.title, 200)
+        && data.format in ['shorts', 'long']
+        && isStringBounded(data.scheduledDate, 30)
+        && isStringBounded(data.scheduledTime, 20)
+        && data.status in ['idea', 'scripting', 'filming', 'editing', 'scheduled', 'approved_to_publish']
+        && isStringBounded(data.notes, 1000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /calendarItems/{itemId} {
+      allow get: if isVerifiedUser() && isValidId(itemId) && existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(itemId)
+        && isValidCalendarItem(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(itemId)
+        && existing().ownerId == request.auth.uid
+        && isValidCalendarItem(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'scheduledDate', 'scheduledTime', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(itemId) && existing().ownerId == request.auth.uid;
+    }
+
+    // 5. Growth Reports Validation
+    function isValidGrowthReport(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'dataSource', 'summary', 'recommendations', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'dataSource', 'summary', 'recommendations', 'createdAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isStringBounded(data.title, 200)
+        && data.dataSource in ['demo', 'connected_youtube', 'workspace_activity']
+        && isStringBounded(data.summary, 4000)
+        && isStringListBounded(data.recommendations, 15)
+        && data.createdAt is timestamp;
+    }
+
+    match /growthReports/{reportId} {
+      allow get: if isVerifiedUser() && isValidId(reportId) && existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(reportId)
+        && isValidGrowthReport(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(reportId) && existing().ownerId == request.auth.uid;
+    }
+
+    // 6. Autopilot Tasks Validation
+    function isValidAutopilotTask(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'category', 'priority', 'completed', 'dueDate', 'reason', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'category', 'priority', 'completed', 'dueDate', 'reason', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isStringBounded(data.title, 200)
+        && data.category in ['daily', 'weekly', 'opportunity', 'publishing_draft']
+        && data.priority in ['high', 'medium', 'low']
+        && data.completed is bool
+        && isStringBounded(data.dueDate, 30)
+        && isStringBounded(data.reason, 600)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /autopilotTasks/{taskId} {
+      allow get: if isVerifiedUser() && isValidId(taskId) && existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(taskId)
+        && isValidAutopilotTask(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(taskId)
+        && existing().ownerId == request.auth.uid
+        && isValidAutopilotTask(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(taskId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

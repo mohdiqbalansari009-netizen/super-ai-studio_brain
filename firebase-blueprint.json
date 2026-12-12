@@ -1,0 +1,156 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Creator account profile, preferences, plan tier, and configurable usage counters.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 160 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "plan": { "type": "string", "enum": ["free", "pro_preview", "agency_preview"] },
+        "niche": { "type": "string", "maxLength": 120 },
+        "channelName": { "type": "string", "maxLength": 120 },
+        "channelHandle": { "type": "string", "maxLength": 80 },
+        "preferredLanguage": { "type": "string", "maxLength": 40 },
+        "targetCountry": { "type": "string", "maxLength": 60 },
+        "aiRequestsUsed": { "type": "number" },
+        "projectsCount": { "type": "number" },
+        "thumbnailsCount": { "type": "number" },
+        "exportsCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "plan", "aiRequestsUsed", "projectsCount", "thumbnailsCount", "exportsCount", "createdAt", "updatedAt"]
+    },
+    "VideoProject": {
+      "title": "VideoProject",
+      "description": "Saved Shorts or long-form video production package generated in One Click Video Factory, Shorts Studio, or Long Video Studio.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "topic": { "type": "string", "maxLength": 400 },
+        "format": { "type": "string", "enum": ["shorts", "long"] },
+        "language": { "type": "string", "maxLength": 40 },
+        "country": { "type": "string", "maxLength": 60 },
+        "duration": { "type": "string", "maxLength": 40 },
+        "style": { "type": "string", "maxLength": 80 },
+        "audience": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["draft", "in_progress", "ready", "published"] },
+        "concept": { "type": "string", "maxLength": 2000 },
+        "hook": { "type": "string", "maxLength": 1200 },
+        "script": { "type": "string", "maxLength": 25000 },
+        "storyboardSummary": { "type": "string", "maxLength": 10000 },
+        "voiceover": { "type": "string", "maxLength": 15000 },
+        "subtitlesSrt": { "type": "string", "maxLength": 15000 },
+        "description": { "type": "string", "maxLength": 6000 },
+        "titleOptions": { "type": "array" },
+        "tags": { "type": "array" },
+        "hashtags": { "type": "array" },
+        "musicSuggestions": { "type": "array" },
+        "imagePrompts": { "type": "array" },
+        "videoPrompts": { "type": "array" },
+        "thumbnailConcepts": { "type": "array" },
+        "checklist": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "topic", "format", "language", "status", "script", "createdAt", "updatedAt"]
+    },
+    "SavedThumbnail": {
+      "title": "SavedThumbnail",
+      "description": "Saved Thumbnail Lab design concept, editable copy, aspect ratio, and A/B test hypothesis.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectTitle": { "type": "string", "maxLength": 200 },
+        "headline": { "type": "string", "maxLength": 120 },
+        "subheadline": { "type": "string", "maxLength": 160 },
+        "aspectRatio": { "type": "string", "enum": ["16:9", "9:16"] },
+        "language": { "type": "string", "maxLength": 40 },
+        "visualStyle": { "type": "string", "maxLength": 80 },
+        "themeId": { "type": "string", "maxLength": 60 },
+        "promptText": { "type": "string", "maxLength": 2000 },
+        "abHypothesis": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "projectTitle", "headline", "aspectRatio", "language", "visualStyle", "themeId", "createdAt"]
+    },
+    "CalendarItem": {
+      "title": "CalendarItem",
+      "description": "Content Calendar scheduled item with explicit user approval status before publishing.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "format": { "type": "string", "enum": ["shorts", "long"] },
+        "scheduledDate": { "type": "string", "maxLength": 30 },
+        "scheduledTime": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["idea", "scripting", "filming", "editing", "scheduled", "approved_to_publish"] },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "format", "scheduledDate", "status", "createdAt", "updatedAt"]
+    },
+    "GrowthReportRecord": {
+      "title": "GrowthReportRecord",
+      "description": "Saved personalized Growth Report separating measured results from AI suggestions.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "dataSource": { "type": "string", "enum": ["demo", "connected_youtube", "workspace_activity"] },
+        "summary": { "type": "string", "maxLength": 4000 },
+        "recommendations": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "dataSource", "summary", "recommendations", "createdAt"]
+    },
+    "AutopilotTask": {
+      "title": "AutopilotTask",
+      "description": "Creator Autopilot daily/weekly action task with reasoning and completion tracking.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "enum": ["daily", "weekly", "opportunity", "publishing_draft"] },
+        "priority": { "type": "string", "enum": ["high", "medium", "low"] },
+        "completed": { "type": "boolean" },
+        "dueDate": { "type": "string", "maxLength": 30 },
+        "reason": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "category", "priority", "completed", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile and usage limits, strictly restricted to the owning user."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/VideoProject" },
+      "description": "Creator video production packages (Shorts and Long-Form)."
+    },
+    "/thumbnails/{thumbnailId}": {
+      "schema": { "$ref": "#/entities/SavedThumbnail" },
+      "description": "Saved Thumbnail Lab designs and concepts."
+    },
+    "/calendarItems/{itemId}": {
+      "schema": { "$ref": "#/entities/CalendarItem" },
+      "description": "Creator content publishing schedule and workflow states."
+    },
+    "/growthReports/{reportId}": {
+      "schema": { "$ref": "#/entities/GrowthReportRecord" },
+      "description": "Saved channel and workspace growth reports."
+    },
+    "/autopilotTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/AutopilotTask" },
+      "description": "Creator Autopilot daily/weekly tasks and publishing approval drafts."
+    }
+  }
+}

@@ -1,0 +1,20 @@
+# Zero-Cost Deployment Blueprint for Render.com (Free Tier — $0/month)
+# Push this repository to GitHub and select "New -> Blueprint" on Render.com.
+# No credit card or paid tier required.
+
+services:
+  - type: web
+    name: super-ai-youtube
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      - key: GEMINI_API_KEY
+        sync: false
